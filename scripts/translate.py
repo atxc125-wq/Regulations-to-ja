@@ -237,6 +237,25 @@ def _translate_gemini(
     return {k: v.strip() if isinstance(v, str) else v for k, v in result.items()}
 
 
+def _iter_batches(targets: list[dict], batch_size: int):
+    """(開始位置, バッチ) を順に返す。
+
+    バッチAPIの結果は段落番号で照合するため、同じ番号（脚注の "1" と章の "1" 等）が
+    同一バッチに入ると訳が取り違えられる。番号が重複する手前でバッチを区切る。
+    """
+    start = 0
+    while start < len(targets):
+        seen, end = set(), start
+        while end < len(targets) and end - start < batch_size:
+            number = targets[end].get('number')
+            if number in seen:
+                break
+            seen.add(number)
+            end += 1
+        yield start, targets[start:end]
+        start = end
+
+
 def _translate_gemini_batch(
     api_key: str,
     system_prompt: str,
@@ -657,8 +676,7 @@ def body_cmd(
 
     if use_batch:
         # --- バッチ翻訳モード ---
-        for batch_start in range(0, len(targets), batch_size):
-            batch = targets[batch_start:batch_start + batch_size]
+        for batch_start, batch in _iter_batches(targets, batch_size):
             nums  = ", ".join(p['number'] for p in batch)
             click.echo(f"\nBatch [{batch_start+1}–{batch_start+len(batch)}] {nums}")
             try:
@@ -794,8 +812,7 @@ def summary_cmd(
     errors    = 0
     SAVE_INTERVAL = 20
 
-    for batch_start in range(0, len(targets), batch_size):
-        batch = targets[batch_start:batch_start + batch_size]
+    for batch_start, batch in _iter_batches(targets, batch_size):
         nums  = ", ".join(p['number'] for p in batch)
         click.echo(f"\nBatch [{batch_start+1}–{batch_start+len(batch)}] {nums}")
         try:

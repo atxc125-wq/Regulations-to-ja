@@ -1164,6 +1164,35 @@ def apply_proposals(paragraphs: list[dict], proposals: list[dict]) -> None:
     paragraphs[:] = new_paragraphs
 
 
+def attach_related(paragraphs: list[dict], regulation: str) -> None:
+    """data/<法規>/related.json の関連項目を各段落の _related に付与する。"""
+    path = DATA_DIR / regulation / "related.json"
+    if not path.exists():
+        return
+    by_uid = {p.get("uid"): p for p in paragraphs}
+
+    def chip(item: dict) -> dict | None:
+        p = by_uid.get(item["uid"])
+        if p is None or p.get("_nav_hidden"):
+            click.echo(f"  ⚠ related.json: 表示対象の段落がありません: {item['uid']}", err=True)
+            return None
+        annex_id = p.get("_annex_id")
+        prefix = f"附属書{annex_id} " if annex_id else ""
+        return {"uid": item["uid"], "number": f"{prefix}{p['number']}",
+                "label": item["label"], "annex_id": annex_id}
+
+    for group in load_json(path)["groups"]:
+        hub, items = group["hub"], group["items"]
+        keys = [i for i in items if i.get("key")]
+        for owner in [hub, *items]:
+            p = by_uid.get(owner["uid"])
+            if p is None:
+                continue
+            others = items if owner is hub else [hub, *keys]
+            chips = [c for o in others if o["uid"] != owner["uid"] and (c := chip(o))]
+            p.setdefault("_related", []).extend(chips)
+
+
 def build_regulation_page(regulation: str, version: str) -> None:
     structured_path = DATA_DIR / regulation / version / "structured.json"
     glossary_path = DATA_DIR / regulation / "glossary.json"
@@ -1291,6 +1320,8 @@ def build_regulation_page(regulation: str, version: str) -> None:
                     "annex_id": entry["annex_id"],
                 })
         p["_refs"] = refs
+
+    attach_related(paragraphs, regulation)
 
     # 中ペインの重複排除: 同じ number が複数回出現する場合（附属書が同じ番号を繰り返す）
     # 文書順で最初に出現した可視段落のみ _first_occ=True とする

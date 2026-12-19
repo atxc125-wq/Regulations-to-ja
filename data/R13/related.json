@@ -1,0 +1,23 @@
+{
+  "_comment": "原文に明示的な参照がない段落どうしをつなぐ編集上の関連項目。hub には全 items を、各 items には hub と key=true の項目を表示する。",
+  "groups": [
+    {
+      "topic": "ブレーキ係数（BF）",
+      "hub": { "uid": "R13-7113c780", "label": "ブレーキ係数（BF）の定義" },
+      "items": [
+        { "uid": "R13-1bb8a80c", "label": "BFの算出式", "key": true },
+        { "uid": "R13-ecd5c47c", "label": "BFが有効なまま適用できる変更範囲" },
+        { "uid": "R13-1997a23d", "label": "製造者によるBFの申告" },
+        { "uid": "R13-eefcf1a7", "label": "申告BFによる許容性能変動グラフ" },
+        { "uid": "R13-ccaaf0ac", "label": "実地試験でBFが異なる場合の追加慣らし" },
+        { "uid": "R13-35ec2b0f", "label": "申告性能特性を附属書10・20の計算に使用" },
+        { "uid": "R13-397c6237", "label": "駐車制動力の計算式（BFを使用）", "key": true },
+        { "uid": "R13-d8ca40cb", "label": "BF検証と補助冷間性能試験" },
+        { "uid": "R13-abbadd1d", "label": "ブレーキ識別子の同一条件にBFを含む" },
+        { "uid": "R13-2f14ef63", "label": "試験報告書番号は同一BFのブレーキが対象" },
+        { "uid": "R13-01349517", "label": "試験報告書のBF記入欄" },
+        { "uid": "R13-5548d21d", "label": "実地試験でのBFの記録" }
+      ]
+    }
+  ]
+}

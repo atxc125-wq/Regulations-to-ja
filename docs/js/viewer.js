@@ -27,6 +27,31 @@
 
   // ---------- 中ペイン: 段落ナビをクリックでスクロール ----------
 
+  // 途中の遅延読み込み画像でレイアウトがずれるため、スクロールが止まるたびに
+  // 目的の段落へ位置を合わせ直す。利用者が操作したら中止する。
+  var _alignTimer = null;
+  function stopAligning() {
+    clearInterval(_alignTimer);
+    _alignTimer = null;
+  }
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+    window.addEventListener(ev, stopAligning, { passive: true });
+  });
+  function keepAligned(el) {
+    stopAligning();
+    var lastY = null, stable = 0, ticks = 0;
+    _alignTimer = setInterval(function () {
+      var y = window.scrollY;
+      if (y === lastY) {
+        el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        stable = Math.abs(window.scrollY - y) < 2 ? stable + 1 : 0;
+        y = window.scrollY;
+      }
+      lastY = y;
+      if (stable >= 4 || ++ticks > 60) stopAligning();
+    }, 150);
+  }
+
   window.selectParagraph = function (uid, annexId, partIdx) {
     var target = null;
     // Part指定あり: data-annex-id + data-uid + data-part-idx で絞り込む
@@ -46,6 +71,7 @@
     }
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      keepAligned(target);
     }
     setActiveNavItem(uid, annexId, partIdx);
     closeMobilePane();

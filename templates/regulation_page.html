@@ -365,6 +365,20 @@
             {% endfor %}
           </div>
           {% endif %}
+
+          {% if p._related %}
+          <div class="para-refs-section para-refs-section--related">
+            <span class="para-refs-label">関連項目</span>
+            {% for ref in p._related %}
+            <button class="para-ref-chip"
+                    onclick="selectRefParagraph('{{ p.uid }}', '{{ ref.uid }}', {{ ref.annex_id if ref.annex_id else 'null' }})">
+              <span class="para-ref-num">{{ ref.number }}</span>
+              <span class="para-ref-summary">{{ ref.label }}</span>
+              <span class="para-ref-arrow" aria-hidden="true">↗</span>
+            </button>
+            {% endfor %}
+          </div>
+          {% endif %}
         </div>
 
       </article>

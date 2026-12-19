@@ -2971,13 +2971,13 @@
       "parent": "2",
       "type": "paragraph",
       "status": "translated",
-      "translation": "「制動係数（BF）」とは、制動機の入力に対する出力の増幅比をいう。",
-      "summary_ja": "「ブレーキ係数」とは、ブレーキの入力対出力増幅比をいう。",
+      "translation": "「ブレーキ係数（BF）」とは、ブレーキの入力に対する出力の増幅比をいう。",
+      "summary_ja": "「ブレーキ係数」とは、ブレーキの入力に対する出力の増幅比をいう。",
       "modified": false,
       "justification": null,
       "prev_uid": null,
       "annex_id": null,
-      "title_ja": "制動係数（BF）"
+      "title_ja": "ブレーキ係数（BF）"
     },
     {
       "uid": "R13-76d2fb54",
@@ -37601,8 +37601,8 @@
       "parent": "4.2",
       "type": "paragraph",
       "status": "done",
-      "translation": "ブレーキ係数は、以下の式を用いて決定されるものとする: トルク出力 Δ BF = トルク入力 Δ。また、以下の段落4.3.1.3に規定される各ライニングまたはパッド材料について検証されなければならない。",
-      "summary_ja": "ブレーキ係数は所定の計算式で算出する。",
+      "translation": "ブレーキ係数は、以下の式を用いて決定しなければならない。\nBF = Δ出力トルク / Δ入力トルク\nまた、下記4.3.1.3.項に規定する各ライニング又はパッドの材料について検証しなければならない。",
+      "summary_ja": "ブレーキ係数BFは、出力トルクの変化量を入力トルクの変化量で除して求める。",
       "modified": false,
       "justification": null,
       "prev_uid": null,

@@ -446,9 +446,18 @@ def mark_annex_ids(paragraphs: list[dict], last_chapter: int = 12) -> None:
     # Step 1: main_body_end（最後の実質的な最終章段落）を特定
     # last_chapter から降順に試し、目次エントリのみで本文が存在しない場合は
     # ひとつ手前の章で再試行する（例: R155 の "13. Annexes" TOC エントリ問題）。
+    # patch_annex_ids.py で annex_id が付いた最初の段落以降は附属書なので、
+    # 本文の最終章を探す範囲から外す（附属書内の "14.1" 等を本文と誤認しない。R179 等）。
+    first_patched = next(
+        (i for i, p in enumerate(paragraphs)
+         if p.get("type") != "image" and p.get("annex_id") is not None),
+        len(paragraphs),
+    )
     main_body_end = -1
     for try_chapter in range(last_chapter, 0, -1):
         for i, p in enumerate(paragraphs):
+            if i >= first_patched:
+                break
             if p.get("type") == "image":
                 continue
             num = p.get("number", "")
@@ -622,6 +631,19 @@ def _strip_repeated_header(body: str, header: str) -> str:
     return out
 
 
+def _has_child_anywhere(paragraphs: list[dict], idx: int) -> bool:
+    """idx の段落番号を親に持つ段落が、次の同レベル見出しまでに現れるか。"""
+    num = (paragraphs[idx].get("number") or "").strip()
+    aid = paragraphs[idx].get("_annex_id")
+    for q in paragraphs[idx + 1: idx + 40]:
+        if q.get("type") == "image" or q.get("_annex_id") != aid:
+            continue
+        qn = (q.get("number") or "").strip()
+        if qn.startswith(num + "."):
+            return True
+    return False
+
+
 def mark_annex_page_noise(paragraphs: list[dict]) -> None:
     """附属書内のページ走りヘッダーと脚注ブロックを左右ナビから外す。
 
@@ -722,6 +744,34 @@ def mark_annex_page_noise(paragraphs: list[dict]) -> None:
         else:
             last_section[aid] = int(paragraphs[j]["number"])
         i = j + 1
+
+    # (3) PDFのページ番号が段落番号として抽出されたもの（30 以上の整数番号で、
+    #     直前の実節番号の次でもなく、子段落も持たないもの）をナビから外す。
+    #     本文（右ペイン）には残す。
+    last_top: dict = {}
+    for idx, p in enumerate(paragraphs):
+        aid = p.get("_annex_id")
+        if (aid is None or p.get("type") == "image" or p.get("_nav_hidden")
+                or p.get("_nav_only_hidden")):
+            continue
+        num = (p.get("number") or "").strip()
+        if not _re.fullmatch(r"\d+", num) or page_running_header_kind(p) is not None:
+            continue
+        body = (p.get("text") or "")[:300]
+        title = (p.get("title") or "").strip()
+        if _re.match(r"\s*(Annex|Appendix)\b", body, _re.IGNORECASE):
+            last_top.pop(aid, None)   # 追補の開始: 番号は振り直される
+            continue
+        val = int(num)
+        prev = last_top.get(aid)
+        if prev is None or val == prev + 1 or _has_child_anywhere(paragraphs, idx):
+            last_top[aid] = val
+            continue
+        if val < 30:
+            continue   # 小さい番号は実在の節・記入欄と区別できないため対象外
+        if "...." in body or "yes/no" in body or title.endswith((":", "：")):
+            continue   # 情報文書の記入欄（番号が飛び飛びでも実在の項目）
+        p["_nav_only_hidden"] = True
 
 
 def mark_annex_parts(paragraphs: list[dict]) -> None:
@@ -1273,7 +1323,13 @@ def build_regulation_page(regulation: str, version: str) -> None:
     last_chapter = max(chapter_numbers_int) if chapter_numbers_int else 12
     mark_annex_paragraphs(paragraphs)
     mark_annex_ids(paragraphs, last_chapter=last_chapter)
+    build_cfg_path = DATA_DIR / regulation / "build.json"
+    build_cfg = load_json(build_cfg_path) if build_cfg_path.exists() else {}
     mark_annex_page_noise(paragraphs)
+    # 図の凡例・表の行番号など、機械的に見分けにくい番号はデータ側で指定する
+    for p in paragraphs:
+        if p.get("uid") in set(build_cfg.get("nav_exclude_uids", [])):
+            p["_nav_only_hidden"] = True
     mark_annex_parts(paragraphs)
 
     # 参照段落チップ: "paragraph N.N..." 参照を検出し _refs リストを付与する。
@@ -1344,7 +1400,8 @@ def build_regulation_page(regulation: str, version: str) -> None:
     # 段落のみを _first_occ_annex=True とする（各 Part 内で番号が重複するケースに対応）。
     seen_annex_numbers: dict = {}
     for p in paragraphs:
-        if p.get("type") == "image" or p.get("_nav_hidden"):
+        # ナビに出ない段落（_nav_only_hidden）は番号を占有させない
+        if p.get("type") == "image" or p.get("_nav_hidden") or p.get("_nav_only_hidden"):
             continue
         annex_id = p.get("_annex_id")
         if not p.get("_in_annex") or annex_id is None:

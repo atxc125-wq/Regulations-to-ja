@@ -631,6 +631,13 @@ def _strip_repeated_header(body: str, header: str) -> str:
     return out
 
 
+import re as _re_mod
+_FOOTNOTE_RE = _re_mod.compile(
+    r"\s*(Distinguishing number of the country|Strike out what does not apply"
+    r"|This number is given merely as an example|The (second )?number(s)? (is|are) given merely as)",
+    _re_mod.IGNORECASE)
+
+
 def _has_child_anywhere(paragraphs: list[dict], idx: int) -> bool:
     """idx の段落番号を親に持つ段落が、次の同レベル見出しまでに現れるか。"""
     num = (paragraphs[idx].get("number") or "").strip()
@@ -749,6 +756,7 @@ def mark_annex_page_noise(paragraphs: list[dict]) -> None:
     #     直前の実節番号の次でもなく、子段落も持たないもの）をナビから外す。
     #     本文（右ペイン）には残す。
     last_top: dict = {}
+    seen_appendix: set = set()
     for idx, p in enumerate(paragraphs):
         aid = p.get("_annex_id")
         if (aid is None or p.get("type") == "image" or p.get("_nav_hidden")
@@ -759,16 +767,36 @@ def mark_annex_page_noise(paragraphs: list[dict]) -> None:
             continue
         body = (p.get("text") or "")[:300]
         title = (p.get("title") or "").strip()
-        if _re.match(r"\s*(Annex|Appendix)\b", body, _re.IGNORECASE):
+        is_running_hdr = bool(_re.match(
+            r"\s*Annex\s+\d+[A-Z]?\b(?!\s*[–—-]\s*Appendix)", body, _re.IGNORECASE))
+        m_app = _re.match(r"\s*Annex\s+\d+[A-Z]?\s*[–—-]\s*Appendix\s+(\d+)", body, _re.IGNORECASE)
+        if m_app:
+            key = (aid, m_app.group(1))
+            if key in seen_appendix:
+                p["_nav_only_hidden"] = True   # 2ページ目以降の追補走りヘッダー
+                continue
+            seen_appendix.add(key)
+        if not is_running_hdr and _re.match(r"\s*(Annex|Appendix)\b", body, _re.IGNORECASE):
             last_top.pop(aid, None)   # 追補の開始: 番号は振り直される
+            continue
+        if is_running_hdr:
+            # ページ上端の「Annex N」に本文が結合し、ページ番号が段落番号になったもの
+            if not _has_child_anywhere(paragraphs, idx):
+                p["_nav_only_hidden"] = True
+            continue
+        if _FOOTNOTE_RE.match(body):
+            p["_nav_only_hidden"] = True   # 通知書式・承認マーク例の定型脚注
             continue
         val = int(num)
         prev = last_top.get(aid)
-        if prev is None or val == prev + 1 or _has_child_anywhere(paragraphs, idx):
+        if _has_child_anywhere(paragraphs, idx) or (
+                val < 30 and (prev is None or val == prev + 1)):
             last_top[aid] = val
             continue
         if val < 30:
             continue   # 小さい番号は実在の節・記入欄と区別できないため対象外
+        # 30 以上で子を持たない整数番号は、連番でもページ番号とみなす
+        # （ページ番号は 58, 59, 60… と連番になるため）
         if "...." in body or "yes/no" in body or title.endswith((":", "：")):
             continue   # 情報文書の記入欄（番号が飛び飛びでも実在の項目）
         p["_nav_only_hidden"] = True

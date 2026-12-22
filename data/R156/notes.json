@@ -1,0 +1,32 @@
+{
+  "notes": [
+    {
+      "uid": "R156-ee66d056",
+      "title": "RXSWINの読み出し方法（UDS）",
+      "text_ja": "本規則は「標準化された方法で、少なくともOBDポートから読めること」を求めるのみで、通信手順・サービスID・DIDは規定していない。読み方は製造者が通知書（01改訂シリーズでは附属書1 第9.5.1項・附属書2 第9項）に記載する。\n実装上は次が事実上の標準となっている。\n・UDS（ISO 14229-1）のReadDataByIdentifier（SID 0x22）で、DID 0xF18F（RxSWIN）を読み出す。要求 22 F1 8F → 肯定応答 62 F1 8F ＋ データ。\n・電子式定期技術検査（ePTI）の規格ISO 20730-3は、他規格で定義されたDIDとしてF18F（RxSWIN）を挙げ、ECUが対応する場合はISO 14229-1に従って実装するとしている。\n・R156解釈文書の改正提案（ECE/TRANS/WP.29/GRVA/2026/5）では、OBDポート経由の手段の例としてISO 14229が挙げられている（例示であり義務ではない）。\nトランスポート層はDoCAN（ISO 15765）又はDoIP（ISO 13400）。データ書式の詳細はISO 14229-1（有償規格）による。",
+      "sources": [
+        {
+          "label": "ISO 20730-3:2021 ePTI Vehicle interface data definitions（Table B.2 / B.9 RxSWIN）",
+          "url": "https://standards.iteh.ai/catalog/standards/iso/87b4f6e9-a14c-4366-b8a4-ceee8398a028/iso-20730-3-2021"
+        },
+        {
+          "label": "ECE/TRANS/WP.29/GRVA/2026/5 Proposal for amendments to the Interpretation Document for UN R156",
+          "url": "https://unece.org/sites/default/files/2025-12/ECE-TRANS-WP.29-GRVA-2026-05e.pdf"
+        },
+        {
+          "label": "ISO 14229-1 Unified diagnostic services (UDS)"
+        }
+      ]
+    },
+    {
+      "uid": "R156-2096c535",
+      "title": "01改訂シリーズでのRXSWINの扱い",
+      "text_ja": "原版ではRXSWINの使用は任意（「車両型式がRXSWINを使用する場合」）だったが、01改訂シリーズ（ECE/TRANS/WP.29/2025/142）では、ソフト更新を行う規則Xの型式認可ごとにRXSWINを割り当てることが求められ（新7.1.1.3項）、割当て前の登録済み車両へのソフト更新が禁止される（新7.1.4項）。見出しも「RXSWINに関する要件」に改められる。経過規定は新第13項（原版認可の受入れは2028年9月1日・2030年9月1日を境に段階的に終了）。",
+      "sources": [
+        {
+          "label": "ECE/TRANS/WP.29/2025/142 Proposal for a new 01 series of amendments to UN Regulation No. 156"
+        }
+      ]
+    }
+  ]
+}

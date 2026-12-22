@@ -1,0 +1,41 @@
+{
+  "_comment": "原文に明示的な参照がない段落どうしをつなぐ編集上の関連項目。",
+  "groups": [
+    {
+      "hub": {
+        "uid": "R156-f0c9d02a",
+        "label": "RXSWINの定義"
+      },
+      "items": [
+        {
+          "uid": "R156-e07f4ca6",
+          "label": "RXSWIN情報の管理プロセス",
+          "key": true
+        },
+        {
+          "uid": "R156-8369b678",
+          "label": "ソフトバージョンとRXSWINの整合確認"
+        },
+        {
+          "uid": "R156-e1513f69",
+          "label": "RXSWINごとの監査可能な登録簿"
+        },
+        {
+          "uid": "R156-82ee14a9",
+          "label": "一意性と更新ルール",
+          "key": true
+        },
+        {
+          "uid": "R156-ee66d056",
+          "label": "OBDポートからの読み出し",
+          "key": true
+        },
+        {
+          "uid": "R156-381aa8a1",
+          "label": "改ざん防止"
+        }
+      ],
+      "topic": "RXSWIN"
+    }
+  ]
+}

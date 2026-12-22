@@ -261,6 +261,7 @@
             </button>
             {% endif %}
             {% endif %}
+            {% if p._notes %}<span class="badge badge-note">補足</span>{% endif %}
             {% if p._proposals %}
             <span class="badge badge-proposal-{{ p._proposals[0].type | lower }}">
               {% if p._proposals[0].type == 'ADDED' %}追加提案
@@ -294,6 +295,9 @@
             {% if latest.text_new %}
             <div class="para-text proposal-text">{{ latest.text_new }}</div>
             {% endif %}
+            {% if latest.text_new_ja %}
+            <div class="para-text proposal-text proposal-text--ja">{{ latest.text_new_ja }}</div>
+            {% endif %}
             {% if latest.justification %}
             <div class="proposal-justification"><strong>提案理由:</strong> {{ latest.justification }}</div>
             {% endif %}
@@ -316,6 +320,9 @@
               </div>
               {% if prop.text_new %}
               <div class="para-text proposal-text">{{ prop.text_new }}</div>
+              {% endif %}
+              {% if prop.text_new_ja %}
+              <div class="para-text proposal-text proposal-text--ja">{{ prop.text_new_ja }}</div>
               {% endif %}
               {% if prop.justification %}
               <div class="proposal-justification"><strong>提案理由:</strong> {{ prop.justification }}</div>
@@ -364,6 +371,22 @@
             </button>
             {% endfor %}
           </div>
+          {% endif %}
+
+          {% if p._notes %}
+          {% for note in p._notes %}
+          <div class="note-box">
+            <div class="note-box-header"><span class="note-badge">補足</span>{% if note.title %}<span class="note-title">{{ note.title }}</span>{% endif %}<span class="note-disclaimer">規則本文ではない参考情報</span></div>
+            <div class="para-text note-text">{{ note.text_ja }}</div>
+            {% if note.sources %}
+            <ul class="note-sources">
+              {% for src in note.sources %}
+              <li>{% if src.url %}<a href="{{ src.url }}" target="_blank" rel="noopener">{{ src.label }}</a>{% else %}{{ src.label }}{% endif %}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+          {% endfor %}
           {% endif %}
 
           {% if p._related %}

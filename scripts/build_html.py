@@ -473,7 +473,7 @@ def mark_annex_ids(paragraphs: list[dict], last_chapter: int = 12) -> None:
                 continue
             if text.strip().startswith("E/ECE/") or title.strip().startswith("E/ECE/"):
                 continue
-            if _is_toc_like_entry(p):
+            if _is_toc_like_entry(p) and not p.get("_is_proposal_only"):
                 continue
             main_body_end = i
         if main_body_end >= 0:
@@ -1235,18 +1235,20 @@ def apply_proposals(paragraphs: list[dict], proposals: list[dict]) -> None:
                 "uid": f"PROPOSAL-{prop.get('id')}",
                 "number": prop.get("number", ""),
                 "title": prop.get("title", ""),
+                "title_ja": prop.get("title_ja"),
                 "text": "",
-                "level": p.get("level", 1),
-                "parent": p.get("parent"),
+                "level": prop.get("level", p.get("level", 1)),
+                "parent": prop.get("parent", p.get("parent")),
                 "type": "paragraph",
                 "status": "proposal",
                 "translation": None,
-                "summary_ja": None,
+                "summary_ja": prop.get("summary_ja"),
                 "modified": False,
                 "justification": None,
                 "prev_uid": None,
                 "text_old": None,
-                "annex_id": None,
+                # 附属書内に追加される提案は、アンカー段落と同じ附属書に属させる
+                "annex_id": p.get("annex_id"),
                 "_is_proposal_only": True,
                 "_proposals": [prop],
             })
@@ -1280,6 +1282,20 @@ def attach_related(paragraphs: list[dict], regulation: str) -> None:
             others = items if owner is hub else [hub, *keys]
             chips = [c for o in others if o["uid"] != owner["uid"] and (c := chip(o))]
             p.setdefault("_related", []).extend(chips)
+
+
+def attach_notes(paragraphs: list[dict], regulation: str) -> None:
+    """data/<法規>/notes.json の補足情報（規則本文外の参考情報）を各段落の _notes に付与する。"""
+    path = DATA_DIR / regulation / "notes.json"
+    if not path.exists():
+        return
+    by_uid = {p.get("uid"): p for p in paragraphs}
+    for note in load_json(path).get("notes", []):
+        p = by_uid.get(note.get("uid"))
+        if p is None:
+            click.echo(f"  ⚠ notes.json: 段落がありません: {note.get('uid')}", err=True)
+            continue
+        p.setdefault("_notes", []).append(note)
 
 
 def build_regulation_page(regulation: str, version: str) -> None:
@@ -1330,7 +1346,9 @@ def build_regulation_page(regulation: str, version: str) -> None:
             p["_nav_hidden"] = False
             p["text_annotated"] = ""
             p["translation_annotated"] = None
-            p["summary_ja_short"] = ""
+            summary = p.get("summary_ja") or ""
+            dot_idx = summary.find("。")
+            p["summary_ja_short"] = summary[: dot_idx + 1] if dot_idx >= 0 else summary
             continue
         # ナビゲーションノイズフラグを付与（ページヘッダー・目次ドット行）
         if not p.get("_nav_hidden"):
@@ -1360,6 +1378,16 @@ def build_regulation_page(regulation: str, version: str) -> None:
     # _nav_hidden 付与後に附属書フラグを付与（TOCノイズをスキップして正確に判定）
     chapter_numbers_int = [int(n["number"]) for n in tree if n["number"].isdigit()]
     last_chapter = max(chapter_numbers_int) if chapter_numbers_int else 12
+    # 改正提案で本文末尾に新しい章（例: R156 01シリーズの第13章「経過規定」）が
+    # 追加される場合、その章を本文の最終章として扱い左ペインにも表示する。
+    for p in paragraphs:
+        num = p.get("number") or ""
+        if (p.get("_is_proposal_only") and p.get("level") == 1 and num.isdigit()
+                and p.get("annex_id") is None and int(num) == last_chapter + 1):
+            last_chapter = int(num)
+            tree.append({"uid": p["uid"], "number": num, "title": p.get("title", ""),
+                         "title_ja": p.get("title_ja") or "", "level": 1,
+                         "modified": False, "children": []})
     mark_annex_paragraphs(paragraphs)
     mark_annex_ids(paragraphs, last_chapter=last_chapter)
     build_cfg_path = DATA_DIR / regulation / "build.json"
@@ -1417,6 +1445,7 @@ def build_regulation_page(regulation: str, version: str) -> None:
         p["_refs"] = refs
 
     attach_related(paragraphs, regulation)
+    attach_notes(paragraphs, regulation)
 
     # 中ペインの重複排除: 同じ number が複数回出現する場合（附属書が同じ番号を繰り返す）
     # 文書順で最初に出現した可視段落のみ _first_occ=True とする

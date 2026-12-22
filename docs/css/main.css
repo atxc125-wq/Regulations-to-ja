@@ -1131,3 +1131,15 @@ body.page-index { overflow: auto; height: auto; min-height: 100vh; }
   color: #5d4037;
 }
 .no-diff { color: var(--color-text-muted); text-align: center; padding: 2rem 0; }
+
+/* 補足情報（規則本文外の参考情報） */
+.badge-note { background: #6d4c41; color: #fff; font-size: .65rem; }
+.note-box { margin: 12px 0; padding: 10px 12px; border: 1px solid #d7ccc8; border-left: 3px solid #6d4c41; background: #faf6f3; border-radius: 4px; }
+.note-box-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.note-badge { background: #6d4c41; color: #fff; font-size: .7rem; padding: 1px 6px; border-radius: 3px; }
+.note-title { font-weight: 600; font-size: .85rem; }
+.note-disclaimer { font-size: .7rem; color: #8d6e63; }
+.note-text { white-space: pre-wrap; font-size: .85rem; }
+.note-sources { margin: 6px 0 0; padding-left: 18px; font-size: .75rem; }
+.note-sources a { color: #5d4037; }
+.proposal-text--ja { margin-top: 6px; }

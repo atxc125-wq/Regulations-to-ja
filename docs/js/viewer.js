@@ -124,7 +124,7 @@
       var uid = el.dataset.uid;
       var card = document.getElementById('para-' + uid);
 
-      var isChild = parent === chapterNumber || parent.startsWith(chapterNumber + '.');
+      var isChild = chapterNumber !== '' && (parent === chapterNumber || parent.startsWith(chapterNumber + '.'));
       var isSelf = card && card.dataset.number === chapterNumber;
       // 附属書段落・重複番号は非表示
       var isFirstOcc = el.dataset.dup !== '1';

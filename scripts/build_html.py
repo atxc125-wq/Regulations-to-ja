@@ -569,6 +569,15 @@ def mark_annex_ids(paragraphs: list[dict], last_chapter: int = 12) -> None:
         if current_override is not None:
             p["_annex_id"] = current_override
 
+    # Step 6b: 附属書の先頭見出し（番号なし）は番号リスタートのグループに含まれないため、
+    # annex_id が明示されていれば本文末尾より後ろに限り直接付与する（R171 Annex 1 等）。
+    for i, p in enumerate(paragraphs):
+        if i <= main_body_end or i >= annex_10_start or p.get("type") == "image":
+            continue
+        if not p.get("_in_annex") and p.get("annex_id") is not None and not p.get("number"):
+            p["_annex_id"] = p["annex_id"]
+            p["_in_annex"] = True
+
     # Step 7: 画像のみで構成される附属書（本文段落を持たない）への対応。
     # 画像段落はステップ1-6で常に除外されるため、annex_id が明示的に
     # 設定されている画像はここで直接 _annex_id を適用する。
@@ -957,6 +966,8 @@ def build_tree(paragraphs: list[dict]) -> list[dict]:
         if p.get("type") == "image" or p.get("_nav_hidden") or p.get("_nav_only_hidden"):
             continue
         num = p["number"]
+        if not num and p.get("level") == 1 and p.get("annex_id") is not None:
+            continue  # 附属書の見出し（番号なし）は本則の章一覧に入れない
         is_integer = bool(_re.fullmatch(r"\d+", num))
         # 目次の区切り行（例: "Annexes" や "Appendix N"）がページ番号を章番号として
         # 誤って取り込んだものは、主要章の連番（1, 2, 3, …）から外れることで判別できる。
@@ -1421,6 +1432,9 @@ def build_regulation_page(regulation: str, version: str) -> None:
         if num and num not in seen_para_numbers:
             p["_first_occ"] = True
             seen_para_numbers.add(num)
+        elif not num and p.get("level") == 1 and p.get("_annex_id") is None and p.get("annex_id") is None:
+            # 番号のない本則の見出し（"Introduction" 等）は左ペインの章として選択できるよう表示する
+            p["_first_occ"] = True
         else:
             p["_first_occ"] = False
 

@@ -1589,13 +1589,15 @@ def build_overview_page(regulation: str) -> None:
         annex, num = "", ref
         if ref.startswith("A") and ":" in ref:
             annex, num = ref[1:].split(":", 1)
+        if ref == "序文":
+            num = ""
         if reg not in maps:
             maps[reg] = _paragraph_uid_map(reg)
         uid = maps[reg].get((annex, num))
         if uid is None:
             click.echo(f"  ⚠ overview.json: 段落が見つかりません: {reg} {ref}", err=True)
         base = "index.html" if reg == regulation else f"../{reg}/index.html"
-        label = (f"附属書{annex}" + (f" {num}" if num else "")) if annex else num
+        label = (f"附属書{annex}" + (f" {num}" if num else "")) if annex else (num or "序文")
         if reg != regulation:
             label = f"{reg} {label}"
         return {"href": f"{base}#para-{uid}" if uid else base, "label": label}

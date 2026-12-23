@@ -1533,6 +1533,7 @@ def build_regulation_page(regulation: str, version: str) -> None:
     output_path = output_dir / "index.html"
 
     html = template.render(
+        has_overview=(DATA_DIR / regulation / "overview.json").exists(),
         regulation=regulation,
         version=version,
         title=data.get("title", regulation),
@@ -1556,6 +1557,65 @@ def build_regulation_page(regulation: str, version: str) -> None:
             json.dumps(raw_data, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         click.echo(f"Built: {data_json_path}")
+
+
+def _paragraph_uid_map(regulation: str) -> dict:
+    """(附属書番号文字列 or "", 段落番号) → uid。附属書見出しは (N, "") で引ける。"""
+    versions = sorted([d for d in (DATA_DIR / regulation).iterdir() if d.is_dir()],
+                      key=lambda d: d.name.lower(), reverse=True)
+    if not versions:
+        return {}
+    m: dict = {}
+    for p in load_json(versions[0] / "structured.json")["paragraphs"]:
+        if p.get("type") == "image":
+            continue
+        key = (str(p.get("annex_id") or ""), p.get("number") or "")
+        m.setdefault(key, p["uid"])
+    return m
+
+
+def build_overview_page(regulation: str) -> None:
+    """data/<法規>/overview.json から概要ページ docs/<法規>/overview.html を生成する。"""
+    path = DATA_DIR / regulation / "overview.json"
+    if not path.exists():
+        return
+    ov = load_json(path)
+    maps = {regulation: _paragraph_uid_map(regulation)}
+
+    def resolve(ref: str) -> dict:
+        reg = regulation
+        if ":" in ref and ref.split(":")[0].startswith("R"):
+            reg, ref = ref.split(":", 1)
+        annex, num = "", ref
+        if ref.startswith("A") and ":" in ref:
+            annex, num = ref[1:].split(":", 1)
+        if reg not in maps:
+            maps[reg] = _paragraph_uid_map(reg)
+        uid = maps[reg].get((annex, num))
+        if uid is None:
+            click.echo(f"  ⚠ overview.json: 段落が見つかりません: {reg} {ref}", err=True)
+        base = "index.html" if reg == regulation else f"../{reg}/index.html"
+        label = (f"附属書{annex}" + (f" {num}" if num else "")) if annex else num
+        if reg != regulation:
+            label = f"{reg} {label}"
+        return {"href": f"{base}#para-{uid}" if uid else base, "label": label}
+
+    ov["_one_liner_refs"] = [resolve(r) for r in ov.get("one_liner_refs", [])]
+    for sec in ov.get("sections", []):
+        for m in sec.get("map", []):
+            m["_href"] = resolve(m["ref"])["href"]
+        for row in sec.get("table", []):
+            row["_refs"] = [resolve(r) for r in row.get("refs", [])]
+        for it in sec.get("items", []):
+            it["_refs"] = [resolve(r) for r in it.get("refs", [])]
+    versions = sorted([d for d in (DATA_DIR / regulation).iterdir() if d.is_dir()],
+                      key=lambda d: d.name.lower(), reverse=True)
+    title = load_json(versions[0] / "structured.json").get("title", "")
+    env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=select_autoescape(["html"]))
+    html = env.get_template("overview.html").render(reg=regulation, title=title, ov=ov)
+    out = SITE_DIR / regulation / "overview.html"
+    out.write_text(html, encoding="utf-8")
+    click.echo(f"Built: {out}")
 
 
 def build_index_page(regulations: list[str]) -> None:
@@ -1590,6 +1650,7 @@ def build_index_page(regulations: list[str]) -> None:
                     "total": total,
                     "translated": translated,
                     "progress": int(translated / total * 100) if total else 0,
+                    "has_overview": (DATA_DIR / reg / "overview.json").exists(),
                 })
             except Exception:
                 pass
@@ -1670,6 +1731,7 @@ def all():
         )
         if versions:
             build_regulation_page(reg, versions[0])
+            build_overview_page(reg)
     build_index_page(regulations)
 
 

@@ -19,6 +19,7 @@
   <h2 class="index-heading">法規一覧</h2>
   <div class="reg-grid">
     {% for reg in regulations %}
+    <div class="reg-card-wrap">
     <a class="reg-card" href="{{ reg.number }}/index.html">
       <div class="reg-card-number">{{ reg.number }}</div>
       <div class="reg-card-title">{{ reg.title }}</div>
@@ -33,6 +34,10 @@
         <span class="progress-label">翻訳済み {{ reg.translated }}/{{ reg.total }} ({{ reg.progress }}%)</span>
       </div>
     </a>
+    {% if reg.has_overview %}
+    <a class="reg-card-overview" href="{{ reg.number }}/overview.html">概要を見る</a>
+    {% endif %}
+    </div>
     {% else %}
     <p class="no-regs">法規データがまだありません。</p>
     {% endfor %}

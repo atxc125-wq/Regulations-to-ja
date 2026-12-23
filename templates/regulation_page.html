@@ -14,6 +14,7 @@
     <div class="header-meta">
       <span class="reg-badge">{{ regulation }}</span>
       <span class="version-tag">{{ version }}  ({{ source_date }})</span>
+      {% if has_overview %}<a class="header-overview-link" href="overview.html">概要</a>{% endif %}
     </div>
   </div>
 </header>

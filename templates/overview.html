@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ reg }} 概要 – UN法規日本語訳</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body class="page-overview">
+<header class="site-header">
+  <div class="header-inner">
+    <a href="../index.html" class="header-logo">UN Regulations 日本語訳</a>
+    <div class="header-meta">
+      <span class="reg-badge">{{ reg }}</span>
+      <span class="version-info">概要</span>
+    </div>
+  </div>
+</header>
+
+<main class="overview-main">
+  <div class="overview-head">
+    <h1 class="overview-title">{{ reg }} <span class="overview-title-en">{{ title }}</span></h1>
+    <p class="overview-oneliner">{{ ov.one_liner }}{% for r in ov._one_liner_refs %} <a class="ov-ref" href="{{ r.href }}">{{ r.label }}</a>{% endfor %}</p>
+    <div class="overview-notice">
+      <span class="note-badge">概要</span>
+      編集者が原文の内容を整理した案内です。規則本文ではなく、解釈や適合判断を示すものでもありません。必ず条番号のリンクから原文を確認してください。
+      <span class="overview-version">対象：{{ ov.version_label }}／作成：{{ ov.written }}</span>
+    </div>
+    <p class="overview-actions"><a class="ov-button" href="index.html">原文・日本語訳を開く →</a></p>
+  </div>
+
+  {% for sec in ov.sections %}
+  <section class="overview-section">
+    <h2>{{ sec.heading }}</h2>
+    {% if sec.map %}
+    <table class="ov-map">
+      {% for m in sec.map %}
+      <tr><th><a href="{{ m._href }}">{{ m.range }}</a></th><td>{{ m.label }}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    {% if sec.table %}
+    <table class="ov-table">
+      <thead><tr><th>項目</th><th>規定</th><th>条項</th></tr></thead>
+      {% for row in sec.table %}
+      <tr><td>{{ row.item }}</td><td>{{ row.value }}</td><td>{% for r in row._refs %}<a class="ov-ref" href="{{ r.href }}">{{ r.label }}</a> {% endfor %}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    {% if sec.get('items') %}
+    <ul class="ov-items">
+      {% for it in sec.get('items') %}
+      <li>{{ it.text }}{% for r in it._refs %} <a class="ov-ref" href="{{ r.href }}">{{ r.label }}</a>{% endfor %}{% for l in it.links or [] %} <a class="ov-ref ov-ref--reg" href="../{{ l.reg }}/index.html">{{ l.label }}</a>{% endfor %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endfor %}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-disclaimer"><strong>免責事項:</strong> 本ページは非公式の概要です。法的効力は国連が発行するオリジナルの英語テキストにのみあります。</p>
+  </div>
+</footer>
+</body>
+</html>

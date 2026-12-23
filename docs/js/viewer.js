@@ -648,10 +648,25 @@
       var uid = location.hash.slice('#para-'.length);
       var target = document.getElementById('para-' + uid);
       if (target) {
-        setTimeout(function () {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          window.toggleParagraph(uid);
-        }, 300);
+        // 目的の段落を開いて表示する。途中の画像が後から読み込まれると位置がずれるため、
+        // 位置が落ち着くまで合わせ直す（利用者が操作したら中止する）。
+        var body = target.querySelector('.para-card-body');
+        if (body) body.hidden = false;
+        target.classList.add('expanded');
+        var stopped = false;
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+          window.addEventListener(ev, function () { stopped = true; }, { once: true, passive: true });
+        });
+        var tries = 0, stable = 0, lastTop = null;
+        var align = function () {
+          if (stopped) return;
+          var top = target.getBoundingClientRect().top;
+          stable = (lastTop !== null && Math.abs(top - lastTop) < 2) ? stable + 1 : 0;
+          target.scrollIntoView({ behavior: 'instant', block: 'start' });
+          lastTop = target.getBoundingClientRect().top;
+          if (++tries < 40 && stable < 10) setTimeout(align, 150);
+        };
+        setTimeout(align, 100);
       }
     } else {
       // デフォルト: 第1章を自動選択して中ペインを表示する

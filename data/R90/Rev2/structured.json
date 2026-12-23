@@ -1068,7 +1068,7 @@
       "type": "paragraph",
       "status": "done",
       "translation": "カテゴリーM1、M2及びN1の車両用交換用ブレーキライニングアセンブリ\n承認されるライニングの型式を代表する少なくとも1組の交換用ブレーキライニングアセンブリは、承認が求められる車両型式を代表する少なくとも1台の車両に装着され、別紙3の規定に従って試験されなければならず、この別紙に記載された要件を満たさなければならない。代表車両は、最悪ケース分析4/を用いて適用範囲から選択されなければならない。速度感度及び冷間性能の同等性については、別紙3に記載された2つの方法のいずれかを使用しなければならない。試験条件は試験報告書に明記されなければならない。",
-      "summary_ja": "M1,M2,N1車両の交換用ライニングは、別紙3に従い最悪ケース分析で試験されなければならない。",
+      "summary_ja": "M1,M2,N1車両の交換用ライニングは、附属書3に従い最悪ケース分析で試験されなければならない。",
       "modified": false,
       "justification": null,
       "prev_uid": null,
@@ -2070,7 +2070,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 2,
+      "annex_id": 3,
       "title_ja": "規則No.13への適合"
     },
     {
@@ -2087,7 +2087,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 2,
+      "annex_id": 3,
       "title_ja": "車両準備"
     },
     {
@@ -2104,7 +2104,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 2,
+      "annex_id": 3,
       "title_ja": "試験車両"
     },
     {
@@ -2121,7 +2121,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 2,
+      "annex_id": 3,
       "title_ja": "慣らし運転手順"
     },
     {
@@ -2138,7 +2138,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 2,
+      "annex_id": 3,
       "title_ja": "一般条件"
     },
     {
@@ -2155,7 +2155,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 2,
+      "annex_id": 3,
       "title_ja": "手順"
     },
     {
@@ -2743,7 +2743,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "車両試験"
     },
     {
@@ -2760,7 +2760,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "試験車両"
     },
     {
@@ -2777,7 +2777,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "試験及び要件"
     },
     {
@@ -2794,7 +2794,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "規則No.13への適合"
     },
     {
@@ -2811,7 +2811,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "車両制動装置の試験"
     },
     {
@@ -2828,7 +2828,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "常用制動装置"
     },
     {
@@ -2845,7 +2845,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "エンジン停止、積載車両のタイプ0試験"
     },
     {
@@ -2862,7 +2862,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "エンジン接続、空車・積載車両のタイプ0試験"
     },
     {
@@ -2879,7 +2879,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 3,
+      "annex_id": 4,
       "title_ja": "規則No.13附属書4タイプI試験"
     },
     {
@@ -4528,7 +4528,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "はじめに"
     },
     {
@@ -4545,7 +4545,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "試験機でのサンプル試験"
     },
     {
@@ -4562,7 +4562,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "摩擦挙動の評価"
     },
     {
@@ -4579,7 +4579,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "摩擦挙動の比較"
     },
     {
@@ -4596,7 +4596,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "M1, M2, N1, O1, O2カテゴリ車両用ライニング"
     },
     {
@@ -4613,7 +4613,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "装置"
     },
     {
@@ -4630,7 +4630,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "試験機の設計"
     },
     {
@@ -4647,7 +4647,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "ディスク又はドラム回転速度"
     },
     {
@@ -4664,7 +4664,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "試験サイクルとブレーキ作動"
     },
     {
@@ -4681,7 +4681,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "出力トルクと作動面"
     },
     {
@@ -4698,7 +4698,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "冷却空気の供給"
     },
     {
@@ -4715,7 +4715,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "試験手順"
     },
     {
@@ -4732,7 +4732,7 @@
       "modified": false,
       "justification": null,
       "prev_uid": null,
-      "annex_id": 7,
+      "annex_id": 8,
       "title_ja": "サンプル準備"
     },
     {

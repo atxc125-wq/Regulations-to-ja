@@ -1,0 +1,19 @@
+{
+  "notes": [
+    {
+      "uid": "R179-bdff5332",
+      "title": "表3の前半（M1・N1の限度値）",
+      "text_ja": "当サイトの原文抽出では、表3のうち「M1とN1（N1クラスIIIを除く）」の行が欠けている。下記の文書で確認した値は次のとおり。\n・PM10：PEV 3 mg/km、OVC-HEV・NOVC-HEV・FCV/FCHV・ICEV 7 mg/km\n・SPN10：未設定\n「N1クラスIIIとN2」の行は、この後の段落に掲載されている。",
+      "sources": [
+        {
+          "label": "ECE/TRANS/WP.29/2026/36",
+          "url": "https://unece.org/sites/default/files/2026-03/ECE-TRANS-WP.29-2026-36e.pdf"
+        },
+        {
+          "label": "EU官報掲載のUN R179（42026X1044）",
+          "url": "https://eur-lex.europa.eu/eli/reg/2026/1044/oj"
+        }
+      ]
+    }
+  ]
+}

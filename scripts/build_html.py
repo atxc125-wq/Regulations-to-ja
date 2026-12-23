@@ -1560,17 +1560,41 @@ def build_regulation_page(regulation: str, version: str) -> None:
 
 
 def _paragraph_uid_map(regulation: str) -> dict:
-    """(附属書番号文字列 or "", 段落番号) → uid。附属書見出しは (N, "") で引ける。"""
+    """(附属書番号文字列 or "", 段落番号) → uid。附属書見出しは (N, "") で引ける。
+
+    同じ番号が複数あるとき（目次行・脚注・表の断片・追補の再採番）は次の順で選ぶ。
+      1. 本文側の目次行（"....."）は除外する
+      2. 本文の章番号は、目次と同じ見出しで始まる段落を優先する
+      3. それ以外は最初の出現
+    n番目の出現を明示したいときは "番号@n" で引ける。
+    """
     versions = sorted([d for d in (DATA_DIR / regulation).iterdir() if d.is_dir()],
                       key=lambda d: d.name.lower(), reverse=True)
     if not versions:
         return {}
-    m: dict = {}
+
+    import re
+
+    def norm(t: str) -> str:
+        return re.sub(r"[^a-z]", "", (t or "").lower())
+
+    toc: dict = {}
+    found: dict = {}
     for p in load_json(versions[0] / "structured.json")["paragraphs"]:
         if p.get("type") == "image":
             continue
-        key = (str(p.get("annex_id") or ""), p.get("number") or "")
-        m.setdefault(key, p["uid"])
+        annex, num, text = str(p.get("annex_id") or ""), p.get("number") or "", p.get("text") or ""
+        if not annex and re.search(r"\.{5,}", text):
+            toc.setdefault((annex, num), norm(re.split(r"\.{5,}", text)[0])[:25])
+            continue
+        found.setdefault((annex, num), []).append((p["uid"], norm(text)))
+    m: dict = {}
+    for (annex, num), hits in found.items():
+        head = toc.get((annex, num)) if not annex and num.isdigit() else None
+        best = next((u for u, t in hits if head and t.startswith(head)), hits[0][0])
+        m[(annex, num)] = best
+        for i, (u, _) in enumerate(hits, 1):
+            m[(annex, f"{num}@{i}")] = u
     return m
 
 
@@ -1583,6 +1607,8 @@ def build_overview_page(regulation: str) -> None:
     maps = {regulation: _paragraph_uid_map(regulation)}
 
     def resolve(ref: str) -> dict:
+        # "番号|表示名" で表示名を指定できる（番号の無い「はじめに」や脚注など）
+        ref, _, custom = ref.partition("|")
         reg = regulation
         if ":" in ref and ref.split(":")[0].startswith("R"):
             reg, ref = ref.split(":", 1)
@@ -1597,7 +1623,9 @@ def build_overview_page(regulation: str) -> None:
         if uid is None:
             click.echo(f"  ⚠ overview.json: 段落が見つかりません: {reg} {ref}", err=True)
         base = "index.html" if reg == regulation else f"../{reg}/index.html"
+        num = num.split("@")[0]
         label = (f"附属書{annex}" + (f" {num}" if num else "")) if annex else (num or "序文")
+        label = custom or label
         if reg != regulation:
             label = f"{reg} {label}"
         return {"href": f"{base}#para-{uid}" if uid else base, "label": label}

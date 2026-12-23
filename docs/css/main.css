@@ -1162,13 +1162,15 @@ body.page-index { overflow: auto; height: auto; min-height: 100vh; }
 .ov-button { display: inline-block; padding: 6px 14px; background: #1565c0; color: #fff; border-radius: 4px; text-decoration: none; font-size: .9rem; }
 .overview-section { margin-top: 28px; }
 .overview-section h2 { font-size: 1.1rem; border-bottom: 2px solid #1565c0; padding-bottom: 4px; margin: 0 0 10px; }
-.ov-items { padding-left: 20px; line-height: 1.8; margin: 0; }
+.ov-items { list-style: disc; padding-left: 20px; line-height: 1.8; margin: 0; }
 .ov-map, .ov-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .ov-map th, .ov-map td, .ov-table th, .ov-table td { border-bottom: 1px solid #e0e0e0; padding: 6px 8px; text-align: left; vertical-align: top; }
 .ov-map th { width: 90px; white-space: nowrap; }
 .ov-table thead th { background: #f5f7fa; font-weight: 600; }
 .ov-table td:last-child { white-space: nowrap; }
-.ov-ref { display: inline-block; font-size: .72rem; padding: 0 6px; margin: 0 1px; border: 1px solid #90caf9; border-radius: 10px; color: #1565c0; text-decoration: none; line-height: 1.6; vertical-align: 1px; }
+.ov-items li + li { margin-top: 4px; }
+.ov-ref { display: inline-block; white-space: nowrap; font-size: .72rem; padding: 0 6px; margin: 0 1px; border: 1px solid #90caf9; border-radius: 10px; color: #1565c0; text-decoration: none; line-height: 1.6; vertical-align: 1px; }
 .ov-ref:hover { background: #e3f2fd; }
 .ov-ref--reg { border-color: #a5d6a7; color: #2e7d32; }
 @media (max-width: 600px) { .ov-table td:last-child { white-space: normal; } }
+@media (max-width: 900px) { .para-card { scroll-margin-top: calc(var(--header-h) + 90px); } }
